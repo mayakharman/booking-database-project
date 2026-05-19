@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תרשים ERD</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav>
+    <ul>
+        <li><a href="../pages/sql-statements.html">דעות SQL</a></li>
+        <li><a href="../pages/erd-diagram.html" class="active">תרשים ERD</a></li>
+        <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+        <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+        <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+        <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+        <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+        <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+        <li><a href="../index.html">בית</a></li>
+    </ul>
+</nav>
+
+<header>
+    <div class="container">
+        <h1>🗺️ תרשים ERD</h1>
+        <p>דיאגרמה נקייה של ישויות, מפתחות וקשרים במערכת ההזמנות.</p>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <section class="section">
+            <h2>📌 מבט כללי</h2>
+            <p>הדיאגרמה הבאה מציגה את כל הישויות המרכזיות, את מפתחות הראשי והזר ואת יחסי הקורדינליות.</p>
+        </section>
+
+        <section class="section erd-container">
+            <svg viewBox="0 0 1200 860" width="100%" height="760" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="end-arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+                        <path d="M0,0 L8,4 L0,8 Z" fill="#111827" />
+                    </marker>
+                    <marker id="end-arrow-orange" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+                        <path d="M0,0 L8,4 L0,8 Z" fill="#c2410c" />
+                    </marker>
+                    <marker id="end-arrow-dash" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+                        <path d="M0,0 L8,4 L0,8 Z" fill="#c2410c" />
+                    </marker>
+                    <linearGradient id="entity-bg" x1="0" x2="1" y1="0" y2="1">
+                        <stop offset="0%" stop-color="#f8fafc" />
+                        <stop offset="100%" stop-color="#e2e8f0" />
+                    </linearGradient>
+                </defs>
+
+                <!-- BUSINESSOWNER -->
+                <g transform="translate(60,40)">
+                    <rect width="260" height="180" rx="16" fill="url(#entity-bg)" stroke="#4338ca" stroke-width="2" />
+                    <rect width="260" height="40" rx="16" fill="#4338ca" />
+                    <text x="130" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">BUSINESSOWNER</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 ownerID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">fullName</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">email</text>
+                    <text x="16" y="144" font-size="13" fill="#111827">phone</text>
+                    <text x="16" y="170" font-size="13" fill="#111827">password</text>
+                </g>
+
+                <!-- BUSINESSES -->
+                <g transform="translate(420,40)">
+                    <rect width="300" height="240" rx="16" fill="url(#entity-bg)" stroke="#0f766e" stroke-width="2" />
+                    <rect width="300" height="40" rx="16" fill="#0f766e" />
+                    <text x="150" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">BUSINESSES</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 businessID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">🔗 ownerID</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">businessName</text>
+                    <text x="16" y="144" font-size="13" fill="#111827">businessNumber</text>
+                    <text x="16" y="170" font-size="13" fill="#111827">location</text>
+                    <text x="16" y="196" font-size="13" fill="#111827">phone</text>
+                    <text x="16" y="222" font-size="13" fill="#111827">email</text>
+                </g>
+
+                <!-- SERVICES -->
+                <g transform="translate(780,40)">
+                    <rect width="260" height="200" rx="16" fill="url(#entity-bg)" stroke="#15803d" stroke-width="2" />
+                    <rect width="260" height="40" rx="16" fill="#15803d" />
+                    <text x="130" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">SERVICES</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 serviceID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">🔗 businessID</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">serviceName</text>
+                    <text x="16" y="144" font-size="13" fill="#111827">description</text>
+                    <text x="16" y="170" font-size="13" fill="#111827">duration</text>
+                    <text x="16" y="196" font-size="13" fill="#111827">price</text>
+                </g>
+
+                <!-- AVAILABILITY -->
+                <g transform="translate(420,320)">
+                    <rect width="260" height="170" rx="16" fill="url(#entity-bg)" stroke="#c2410c" stroke-width="2" />
+                    <rect width="260" height="40" rx="16" fill="#c2410c" />
+                    <text x="130" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">AVAILABILITY</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 availabilityID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">🔗 businessID</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">dayOfWeek</text>
+                    <text x="16" y="144" font-size="13" fill="#111827">startTime</text>
+                    <text x="16" y="170" font-size="13" fill="#111827">endTime</text>
+                </g>
+
+                <!-- BUSINESSCATEGORY -->
+                <g transform="translate(780,320)">
+                    <rect width="260" height="150" rx="16" fill="url(#entity-bg)" stroke="#831843" stroke-width="2" />
+                    <rect width="260" height="40" rx="16" fill="#831843" />
+                    <text x="130" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">BUSINESSCATEGORY</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 categoryID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">categoryName</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">description</text>
+                </g>
+
+                <!-- BUSINESSCATEGORYLINK -->
+                <g transform="translate(420,520)">
+                    <rect width="320" height="170" rx="16" fill="url(#entity-bg)" stroke="#c2410c" stroke-width="2" stroke-dasharray="10,6" />
+                    <rect width="320" height="40" rx="16" fill="#c2410c" />
+                    <text x="160" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">BUSINESSCATEGORYLINK</text>
+                    <text x="16" y="70" font-size="13" fill="#111827">🔑 businessCategoryLinkID</text>
+                    <text x="16" y="96" font-size="13" fill="#111827">🔗 businessID</text>
+                    <text x="16" y="122" font-size="13" fill="#111827">🔗 categoryID</text>
+                    <text x="16" y="148" font-size="12" fill="#4b5563">טבלת ביניים N:M</text>
+                </g>
+
+                <!-- CUSTOMERS -->
+                <g transform="translate(780,520)">
+                    <rect width="260" height="150" rx="16" fill="url(#entity-bg)" stroke="#1d4ed8" stroke-width="2" />
+                    <rect width="260" height="40" rx="16" fill="#1d4ed8" />
+                    <text x="130" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">CUSTOMERS</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 customerID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">firstName</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">lastName</text>
+                    <text x="16" y="144" font-size="13" fill="#111827">email</text>
+                    <text x="16" y="170" font-size="13" fill="#111827">phone</text>
+                </g>
+
+                <!-- APPOINTMENTS -->
+                <g transform="translate(780,690)">
+                    <rect width="260" height="180" rx="16" fill="url(#entity-bg)" stroke="#065f46" stroke-width="2" />
+                    <rect width="260" height="40" rx="16" fill="#065f46" />
+                    <text x="130" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">APPOINTMENTS</text>
+                    <text x="16" y="66" font-size="13" fill="#111827">🔑 appointmentID</text>
+                    <text x="16" y="92" font-size="13" fill="#111827">🔗 customerID</text>
+                    <text x="16" y="118" font-size="13" fill="#111827">🔗 serviceID</text>
+                    <text x="16" y="144" font-size="13" fill="#111827">appointmentDate</text>
+                    <text x="16" y="170" font-size="13" fill="#111827">appointmentTime</text>
+                    <text x="16" y="196" font-size="13" fill="#111827">status</text>
+                </g>
+
+                <!-- RELATIONSHIP LINES -->
+                <line x1="320" y1="130" x2="420" y2="130" stroke="#4338ca" stroke-width="3" marker-end="url(#end-arrow)" />
+                <text x="370" y="122" font-size="12" fill="#4338ca" text-anchor="middle">1:N</text>
+                <text x="370" y="140" font-size="12" fill="#4b5563" text-anchor="middle">OWNS</text>
+
+                <line x1="720" y1="130" x2="780" y2="130" stroke="#15803d" stroke-width="3" marker-end="url(#end-arrow)" />
+                <text x="750" y="122" font-size="12" fill="#15803d" text-anchor="middle">1:N</text>
+                <text x="750" y="140" font-size="12" fill="#4b5563" text-anchor="middle">OFFERS</text>
+
+                <line x1="530" y1="260" x2="530" y2="320" stroke="#c2410c" stroke-width="3" marker-end="url(#end-arrow)" />
+                <text x="540" y="290" font-size="12" fill="#c2410c">1:N</text>
+                <text x="560" y="308" font-size="12" fill="#4b5563">HAS</text>
+
+                <path d="M 560 365 L 560 460 L 740 460" stroke="#fb923c" stroke-width="3" stroke-dasharray="8,5" fill="none" marker-end="url(#end-arrow-dash)" />
+                <path d="M 740 460 L 740 520" stroke="#fb923c" stroke-width="3" stroke-dasharray="8,5" fill="none" />
+                <text x="650" y="450" font-size="12" fill="#fb923c" text-anchor="middle">N:M</text>
+                <text x="650" y="468" font-size="12" fill="#4b5563" text-anchor="middle">BELONGS_TO</text>
+
+                <line x1="900" y1="420" x2="900" y2="520" stroke="#831843" stroke-width="3" marker-end="url(#end-arrow)" />
+                <text x="910" y="470" font-size="12" fill="#831843">N:1</text>
+                <text x="920" y="486" font-size="12" fill="#4b5563">LINKS</text>
+
+                <line x1="900" y1="620" x2="900" y2="690" stroke="#1d4ed8" stroke-width="3" marker-end="url(#end-arrow)" />
+                <text x="910" y="655" font-size="12" fill="#1d4ed8">1:N</text>
+                <text x="910" y="673" font-size="12" fill="#4b5563">MAKES</text>
+
+                <line x1="900" y1="610" x2="900" y2="690" stroke="#065f46" stroke-width="3" marker-end="url(#end-arrow)" />
+                <text x="910" y="640" font-size="12" fill="#065f46">1:N</text>
+                <text x="930" y="658" font-size="12" fill="#4b5563">BOOKED_FOR</text>
+            </svg>
+        </section>
+
+        <section class="section">
+            <h2>📘 הסבר</h2>
+            <ul>
+                <li><strong>BUSINESSOWNER → BUSINESSES:</strong> בעל עסק אחד יכול להחזיק כמה עסקים.</li>
+                <li><strong>BUSINESSES → SERVICES:</strong> עסק אחד מציע כמה שירותים.</li>
+                <li><strong>BUSINESSES → AVAILABILITY:</strong> כל עסק יכול להגדיר זמינות מרובה.</li>
+                <li><strong>BUSINESSES ↔ BUSINESSCATEGORY:</strong> יחס N:M שמתבטא באמצעות BUSINESSCATEGORYLINK.</li>
+                <li><strong>CUSTOMERS → APPOINTMENTS:</strong> לקוח אחד יכול לבצע מספר הזמנות.</li>
+                <li><strong>SERVICES → APPOINTMENTS:</strong> שירות אחד יכול להיות מוזמן פעמים רבות.</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>🧾 מקרא</h2>
+            <div class="grid" style="gap:1rem; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));">
+                <div class="card">
+                    <h3>🔑 PK</h3>
+                    <p>מפתח ראשי לישות.</p>
+                </div>
+                <div class="card">
+                    <h3>🔗 FK</h3>
+                    <p>מפתח זר המקשר לישות אחרת.</p>
+                </div>
+                <div class="card">
+                    <h3>1:N</h3>
+                    <p>יחס אחד-לרבים.</p>
+                </div>
+                <div class="card">
+                    <h3>N:M</h3>
+                    <p>יחס רבים-לרבים עם טבלת ביניים.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <p>© 2026 מערכת הזמנות לעסקים | פרויקט קורס ניהול מסדי נתונים</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — משפטי SQL</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html" class="active">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>💾 משפטי SQL</h1>
+            <p>DDL — CREATE TABLE לכל 8 הטבלאות, אינדקסים ודוגמאות שאילתות</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Overview -->
+            <section class="section">
+                <h2>📋 דעות יצירת טבלאות (DDL)</h2>
+                <p>
+                    להלן דעות SQL (Data Definition Language) שיוצרות את כל הטבלאות במערכת.
+                    כל דעה מגדירה טבלה, תכונות, מפתחות ראשיים, מפתחות זרים וההגבלות שלהן.
+                </p>
+            </section>
+
+            <!-- SQL Statement 1: BUSINESSOWNER -->
+            <section class="section">
+                <h3>1️⃣ טבלת בעלי עסקים (BUSINESSOWNER)</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS BUSINESSOWNER (
+    ownerID INTEGER PRIMARY KEY AUTOINCREMENT,
+    fullName TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    phone TEXT NOT NULL,
+    password TEXT NOT NULL,
+    createdDate DATETIME DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+                <div class="card" class="info-box" style="margin-top:1rem;">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>ownerID:</strong> מפתח ראשי - מזהה ייחודי לכל בעל עסק (AUTOINCREMENT)</li>
+                        <li><strong>fullName:</strong> שם מלא - חובה (NOT NULL)</li>
+                        <li><strong>email:</strong> דוא״ל - חובה וייחודי (UNIQUE)</li>
+                        <li><strong>phone:</strong> טלפון - חובה</li>
+                        <li><strong>password:</strong> סיסמה להתחברות</li>
+                        <li><strong>createdDate:</strong> תאריך יצירה - ברירת מחדל היא תאריך/שעה הנוכחים</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SQL Statement 2: BUSINESSES -->
+            <section class="section">
+                <h3>2️⃣ טבלת עסקים (BUSINESSES) - 1:N עם BUSINESSOWNER</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS BUSINESSES (
+    businessNumber TEXT PRIMARY KEY,
+    ownerID INTEGER NOT NULL,
+    businessName TEXT NOT NULL,
+    location TEXT NOT NULL,
+    description TEXT,
+    phone TEXT NOT NULL,
+    email TEXT NOT NULL,
+    publicBookingSlug TEXT,
+    createdDate DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ownerID) REFERENCES BUSINESSOWNER(ownerID)
+);</code></pre>
+                <div class="card" class="info-box" style="margin-top:1rem;">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>businessNumber:</strong> 🔑 מפתח ראשי — מספר עסק/ח.פ שמוזן על ידי המשתמש (TEXT, לא אוטו-אינקרמנט)</li>
+                        <li><strong>ownerID:</strong> 🔗 מפתח זר - קישור לבעל העסק (1:N relationship)</li>
+                        <li><strong>publicBookingSlug:</strong> כתובת URL ייחודית לדף ההזמנה הציבורי</li>
+                        <li><strong>FOREIGN KEY:</strong> מגדיר את הקשר עם טבלת BUSINESSOWNER</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SQL Statement 3: BUSINESSCATEGORY -->
+            <section class="section">
+                <h3>3️⃣ טבלת קטגוריות עסקים (BUSINESSCATEGORY)</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS BUSINESSCATEGORY (
+    categoryID INTEGER PRIMARY KEY AUTOINCREMENT,
+    categoryName TEXT UNIQUE NOT NULL,
+    emoji TEXT DEFAULT '✨',
+    createdDate DATETIME DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+                <div class="card">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>categoryID:</strong> מפתח ראשי</li>
+                        <li><strong>categoryName:</strong> שם הקטגוריה — ייחודי</li>
+                        <li><strong>emoji:</strong> אייקון ויזואלי לקטגוריה</li>
+                        <li>המערכת כוללת 16 קטגוריות מובנות + אפשרות להוסיף קטגוריה מותאמת אישית</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SQL Statement 4: BUSINESSCATEGORYLINK -->
+            <section class="section" style="border-color:rgba(245,158,11,0.35);">
+                <h3>4️⃣ טבלת ביניים: קישור עסקים וקטגוריות (N:M) ⭐</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS BUSINESSCATEGORYLINK (
+    businessCategoryLinkID INTEGER PRIMARY KEY AUTOINCREMENT,
+    businessNumber TEXT NOT NULL,
+    categoryID INTEGER NOT NULL,
+    FOREIGN KEY (businessNumber) REFERENCES BUSINESSES(businessNumber),
+    FOREIGN KEY (categoryID) REFERENCES BUSINESSCATEGORY(categoryID),
+    UNIQUE(businessNumber, categoryID)
+);</code></pre>
+                <div class="nm-highlight" style="margin-top:1rem;">
+                    <h4 style="color:#fbbf24; margin-bottom:0.5rem;">⭐ הסבר טבלת ביניים (Junction Table):</h4>
+                    <p style="color:var(--text-secondary);">
+                        זו טבלה מיוחדת שמחברת בין BUSINESSES ל-BUSINESSCATEGORY בקשר N:M.
+                    </p>
+                    <ul style="margin-top:0.75rem; padding-right:1.5rem; color:var(--text-secondary);">
+                        <li><span class="key">🔑 businessCategoryLinkID</span> — מפתח ראשי</li>
+                        <li><span class="fk">🔗 businessNumber</span> — מפתח זר → BUSINESSES(businessNumber)</li>
+                        <li><span class="fk">🔗 categoryID</span> — מפתח זר → BUSINESSCATEGORY</li>
+                        <li><strong style="color:var(--text-primary);">UNIQUE(businessNumber, categoryID)</strong> — כל קומבינציה רק פעם אחת</li>
+                    </ul>
+                    <p style="margin-top:0.75rem; color:#fde68a;">
+                        דוגמה: אם צלם שייך ל-"צילום" ו-"אירועים" — שתי שורות בטבלה עם businessNumber זהה.
+                    </p>
+                </div>
+            </section>
+
+            <!-- SQL Statement 5: SERVICES -->
+            <section class="section">
+                <h3>5️⃣ טבלת שירותים (SERVICES) - 1:N עם BUSINESSES</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS SERVICES (
+    serviceID INTEGER PRIMARY KEY AUTOINCREMENT,
+    businessNumber TEXT NOT NULL,
+    serviceName TEXT NOT NULL,
+    description TEXT,
+    duration INTEGER NOT NULL,
+    price REAL NOT NULL,
+    createdDate DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (businessNumber) REFERENCES BUSINESSES(businessNumber)
+);</code></pre>
+                <div class="card" class="info-box" style="margin-top:1rem;">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>serviceID:</strong> מפתח ראשי</li>
+                        <li><strong>businessNumber:</strong> 🔗 מפתח זר - קישור לעסק דרך מספר ח.פ (1:N relationship)</li>
+                        <li><strong>duration:</strong> משך בדקות (INTEGER)</li>
+                        <li><strong>price:</strong> מחיר בשקלים (REAL לעשרוניות)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SQL Statement 6: AVAILABILITY -->
+            <section class="section">
+                <h3>6️⃣ טבלת זמינות (AVAILABILITY) - 1:N עם BUSINESSES</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS AVAILABILITY (
+    availabilityID INTEGER PRIMARY KEY AUTOINCREMENT,
+    businessNumber TEXT NOT NULL,
+    dayOfWeek TEXT NOT NULL,
+    startTime TEXT NOT NULL,
+    endTime TEXT NOT NULL,
+    FOREIGN KEY (businessNumber) REFERENCES BUSINESSES(businessNumber)
+);</code></pre>
+                <div class="card" class="info-box" style="margin-top:1rem;">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>availabilityID:</strong> מפתח ראשי</li>
+                        <li><strong>businessNumber:</strong> 🔗 מפתח זר - קישור לעסק דרך מספר ח.פ</li>
+                        <li><strong>dayOfWeek:</strong> יום בשבוע (ראשון, שני וכו')</li>
+                        <li><strong>startTime, endTime:</strong> שעות בפורמט HH:MM</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SQL Statement 7: CUSTOMERS -->
+            <section class="section">
+                <h3>7️⃣ טבלת לקוחות (CUSTOMERS)</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS CUSTOMERS (
+    customerID INTEGER PRIMARY KEY AUTOINCREMENT,
+    firstName TEXT NOT NULL,
+    lastName TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    createdDate DATETIME DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+                <div class="card" class="info-box" style="margin-top:1rem;">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>customerID:</strong> מפתח ראשי</li>
+                        <li>שדות בסיסיים: שם, דוא״ל, טלפון</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SQL Statement 8: APPOINTMENTS -->
+            <section class="section">
+                <h3>8️⃣ טבלת הזמנות (APPOINTMENTS) - 1:N עם CUSTOMERS וSERVICES</h3>
+                <pre><code>CREATE TABLE IF NOT EXISTS APPOINTMENTS (
+    appointmentID INTEGER PRIMARY KEY AUTOINCREMENT,
+    customerID INTEGER NOT NULL,
+    serviceID INTEGER NOT NULL,
+    appointmentDate DATE NOT NULL,
+    appointmentTime TEXT NOT NULL,
+    status TEXT DEFAULT 'pending',
+    bookingDate DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customerID) REFERENCES CUSTOMERS(customerID),
+    FOREIGN KEY (serviceID) REFERENCES SERVICES(serviceID)
+);</code></pre>
+                <div class="card" class="info-box" style="margin-top:1rem;">
+                    <h4>📝 הסבר:</h4>
+                    <ul>
+                        <li><strong>appointmentID:</strong> מפתח ראשי</li>
+                        <li><strong>customerID:</strong> 🔗 מפתח זר לקוח (1:N relationship)</li>
+                        <li><strong>serviceID:</strong> 🔗 מפתח זר לשירות (1:N relationship)</li>
+                        <li><strong>appointmentDate:</strong> תאריך בפורמט YYYY-MM-DD</li>
+                        <li><strong>status:</strong> ברירת מחדל 'pending', יכול להיות: confirmed, completed, cancelled</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Indexes -->
+            <section class="section">
+                <h2>⚡ אינדקסים (Indexes)</h2>
+                <p>אינדקסים מאיצים את החיפוש בטבלאות:</p>
+                <pre><code>CREATE INDEX idx_businesses_owner ON BUSINESSES(ownerID);
+CREATE INDEX idx_services_business ON SERVICES(businessNumber);
+CREATE INDEX idx_availability_business ON AVAILABILITY(businessNumber);
+CREATE INDEX idx_appointments_customer ON APPOINTMENTS(customerID);
+CREATE INDEX idx_appointments_service ON APPOINTMENTS(serviceID);
+CREATE INDEX idx_businesscategorylink_business ON BUSINESSCATEGORYLINK(businessNumber);
+CREATE INDEX idx_businesscategorylink_category ON BUSINESSCATEGORYLINK(categoryID);</code></pre>
+            </section>
+
+            <!-- Default Data -->
+            <section class="section">
+                <h2>📊 נתוני ברירת מחדל — 16 קטגוריות</h2>
+                <pre><code>INSERT OR IGNORE INTO BUSINESSCATEGORY (categoryID, categoryName, emoji) VALUES
+(1,  'צילום',                 '📸'),
+(2,  'סלון יופי',             '💅'),
+(3,  'מספרה',                 '✂️'),
+(4,  'קליניקה',               '🏥'),
+(5,  'ייעוץ',                 '💼'),
+(6,  'מורה פרטי',             '📚'),
+(7,  'מאמן כושר',             '💪'),
+(8,  'איפור',                 '💄'),
+(9,  'טכנאית ציפורניים',      '💅'),
+(10, 'מארגן אירועים',         '🎉'),
+(11, 'רופא שיניים',           '🦷'),
+(12, 'מטפל',                  '🧠'),
+(13, 'עיסוי',                 '🧖'),
+(14, 'שטיפת רכב',             '🚗'),
+(15, 'טיפוח חיות מחמד',       '🐾'),
+(16, 'אחר',                   '✨');</code></pre>
+                <div class="nm-highlight" style="margin-top:1rem;">
+                    <strong style="color:#fbbf24;">🔗 דוגמה — שיוך עסק לקטגוריות מרובות (N:M):</strong>
+                    <pre style="margin-top:0.75rem;"><code>-- סטודיו צילום (ח.פ 123456789) שייך גם לצילום וגם לאירועים:
+INSERT INTO BUSINESSCATEGORYLINK (businessNumber, categoryID) VALUES ('123456789', 1);
+INSERT INTO BUSINESSCATEGORYLINK (businessNumber, categoryID) VALUES ('123456789', 10);
+
+-- סלון יופי (ח.פ 234567890) שייך לשלוש קטגוריות:
+INSERT INTO BUSINESSCATEGORYLINK (businessNumber, categoryID) VALUES ('234567890', 2);
+INSERT INTO BUSINESSCATEGORYLINK (businessNumber, categoryID) VALUES ('234567890', 3);
+INSERT INTO BUSINESSCATEGORYLINK (businessNumber, categoryID) VALUES ('234567890', 8);</code></pre>
+                </div>
+            </section>
+
+            <!-- Query Examples -->
+            <section class="section">
+                <h2>🔍 דוגמאות שאילתות שימושיות</h2>
+                
+                <h3>שאילתה 1: כל שירותי עסק מסוים</h3>
+                <pre><code>SELECT * FROM SERVICES
+WHERE businessNumber = '123456789';</code></pre>
+
+                <h3 style="margin-top: 2rem;">שאילתה 2: כל קטגוריות עסק</h3>
+                <pre><code>SELECT DISTINCT bc.categoryName
+FROM BUSINESSCATEGORY bc
+JOIN BUSINESSCATEGORYLINK bcl ON bc.categoryID = bcl.categoryID
+WHERE bcl.businessNumber = '123456789';</code></pre>
+
+                <h3 style="margin-top: 2rem;">שאילתה 3: הזמנות לקוח</h3>
+                <pre><code>SELECT a.appointmentID, s.serviceName, a.appointmentDate, a.status
+FROM APPOINTMENTS a
+JOIN SERVICES s ON a.serviceID = s.serviceID
+WHERE a.customerID = 5;</code></pre>
+
+                <h3 style="margin-top: 2rem;">שאילתה 4: כל הזמנות של עסק</h3>
+                <pre><code>SELECT a.appointmentID, c.firstName, c.lastName, s.serviceName, a.appointmentDate
+FROM APPOINTMENTS a
+JOIN CUSTOMERS c ON a.customerID = c.customerID
+JOIN SERVICES s ON a.serviceID = s.serviceID
+WHERE s.businessNumber = '123456789';</code></pre>
+
+                <h3 style="margin-top: 2rem;">שאילתה 5: סטטיסטיקות עסק</h3>
+                <pre><code>SELECT
+    b.businessName,
+    COUNT(DISTINCT s.serviceID) as total_services,
+    COUNT(DISTINCT a.appointmentID) as total_appointments
+FROM BUSINESSES b
+LEFT JOIN SERVICES s ON b.businessNumber = s.businessNumber
+LEFT JOIN APPOINTMENTS a ON s.serviceID = a.serviceID
+WHERE b.businessNumber = '123456789'
+GROUP BY b.businessNumber;</code></pre>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+</body>
+</html>

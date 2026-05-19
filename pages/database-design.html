@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — עיצוב מסד הנתונים</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html" class="active">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>🗂️ עיצוב מסד הנתונים</h1>
+            <p>8 טבלאות, קשרים, מפתחות וטבלת ביניים N:M</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+
+            <!-- Overview -->
+            <section class="section">
+                <h2>📊 סקירת המערכת</h2>
+                <p>
+                    מערכת זו משתמשת ב-8 טבלאות קשורות המייצגות ישויות שונות וקשרים ביניהן.
+                    נקודת המרכז של העיצוב היא קשר <strong>N:M</strong> בין עסקים לקטגוריות —
+                    עסק אחד יכול להשתייך ל-16 קטגוריות שונות בו-זמנית,
+                    מה שמאפשר גמישות מלאה ומדגים את כוחן של טבלאות ביניים.
+                </p>
+                <div class="nm-highlight" style="margin-top:1rem;">
+                    <strong style="color:#fbbf24;">⭐ עיצוב מרכזי:</strong>
+                    <span style="color:var(--text-secondary); margin-right:0.5rem;">
+                        עסק אחד יכול להיות בקטגוריות מרובות (N:M) דרך טבלת הביניים
+                        <code>BUSINESSCATEGORYLINK</code> — צלם + מארגן אירועים בשני שדות בטבלה אחת.
+                    </span>
+                </div>
+            </section>
+
+            <!-- Table 1: BUSINESSOWNER -->
+            <div class="schema-table">
+                <h3>👤 BUSINESSOWNER — בעלי עסקים</h3>
+                <p><strong>מטרה:</strong> לאחסן מידע על בעלי העסקים הרשומים במערכת</p>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 ownerID</span> — INTEGER, מפתח ראשי אוטו-אינקרמנט</div>
+                    <div class="attribute">fullName — TEXT, שם מלא</div>
+                    <div class="attribute">email — TEXT, כתובת דוא״ל (UNIQUE)</div>
+                    <div class="attribute">phone — TEXT, מספר טלפון</div>
+                    <div class="attribute">password — TEXT, סיסמה</div>
+                    <div class="attribute">createdDate — DATETIME, תאריך יצירת חשבון</div>
+                </div>
+            </div>
+
+            <!-- Table 2: BUSINESSES -->
+            <div class="schema-table">
+                <h3>🏢 BUSINESSES — עסקים</h3>
+                <p><strong>מטרה:</strong> לאחסן פרטי עסקים, כולל בעלותם ומיקומם</p>
+                <p><strong style="color:#a78bfa;">קשר 1:N עם BUSINESSOWNER</strong> — בעל עסק אחד יכול להחזיק עסקים מרובים</p>
+                <p><strong style="color:#fbbf24;">קשר N:M עם BUSINESSCATEGORY</strong> — עסק אחד יכול להשתייך לקטגוריות מרובות דרך BUSINESSCATEGORYLINK</p>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 businessNumber</span> — TEXT, מפתח ראשי — מספר עסק/ח.פ (מוזן ידנית)</div>
+                    <div class="attribute"><span class="fk">🔗 ownerID</span> — INTEGER, מפתח זר → BUSINESSOWNER</div>
+                    <div class="attribute">businessName — TEXT, שם העסק</div>
+                    <div class="attribute">location — TEXT, כתובת העסק</div>
+                    <div class="attribute">description — TEXT, תיאור העסק</div>
+                    <div class="attribute">phone — TEXT, טלפון העסק</div>
+                    <div class="attribute">email — TEXT, דוא״ל העסק</div>
+                    <div class="attribute">publicBookingSlug — TEXT, כתובת URL לדף הזמנה</div>
+                </div>
+            </div>
+
+            <!-- Table 3: BUSINESSCATEGORY -->
+            <div class="schema-table">
+                <h3>🏷️ BUSINESSCATEGORY — קטגוריות עסקים</h3>
+                <p><strong>מטרה:</strong> להגדיר קטגוריות שונות לעסקים. המערכת מגיעה עם 16 קטגוריות מובנות + אפשרות להוסיף קטגוריה מותאמת.</p>
+                <p><strong>קטגוריות לדוגמה:</strong> צילום, סלון יופי, מספרה, קליניקה, ייעוץ, מורה פרטי, מאמן כושר, איפור, טכנאית ציפורניים, מארגן אירועים, רופא שיניים, מטפל, עיסוי, שטיפת רכב, טיפוח חיות מחמד, אחר</p>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 categoryID</span> — INTEGER, מפתח ראשי</div>
+                    <div class="attribute">categoryName — TEXT, שם הקטגוריה</div>
+                    <div class="attribute">emoji — TEXT, אייקון הקטגוריה</div>
+                </div>
+            </div>
+
+            <!-- Table 4: BUSINESSCATEGORYLINK -->
+            <div class="schema-table schema-table-junction">
+                <h3>🔗 BUSINESSCATEGORYLINK — טבלת ביניים (N:M)</h3>
+                <p><strong>מטרה:</strong> קישור N:M בין עסקים וקטגוריות — הלב של עיצוב הנתונים</p>
+
+                <div class="nm-highlight">
+                    <p><strong style="color:#fbbf24;">⭐ זו טבלת הביניים החיונית ⭐</strong></p>
+                    <ul style="margin-top:0.5rem; padding-right:1.5rem; color:var(--text-secondary);">
+                        <li>עסק אחד → קטגוריות מרובות (צלם שגם עורך אירועים)</li>
+                        <li>קטגוריה אחת → עסקים מרובים (כל הצלמים תחת "צילום")</li>
+                        <li>כל בחירת קטגוריה בטופס הרשמה = שורה חדשה בטבלה זו</li>
+                    </ul>
+                </div>
+
+                <div class="attributes" style="margin-top:1rem;">
+                    <div class="attribute"><span class="key">🔑 businessCategoryLinkID</span> — INTEGER, מפתח ראשי</div>
+                    <div class="attribute"><span class="fk">🔗 businessNumber</span> — TEXT, מפתח זר → BUSINESSES(businessNumber)</div>
+                    <div class="attribute"><span class="fk">🔗 categoryID</span> — INTEGER, מפתח זר → BUSINESSCATEGORY</div>
+                    <div class="attribute" style="color:#fde68a; font-style:italic;">UNIQUE(businessNumber, categoryID) — אין כפילויות</div>
+                </div>
+            </div>
+
+            <!-- Table 5: SERVICES -->
+            <div class="schema-table">
+                <h3>🛠️ SERVICES — שירותים</h3>
+                <p><strong>מטרה:</strong> לאחסן שירותים המוצעים על ידי עסקים</p>
+                <p><strong style="color:#a78bfa;">קשר 1:N עם BUSINESSES</strong> — עסק אחד מציע שירותים רבים</p>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 serviceID</span> — INTEGER, מפתח ראשי</div>
+                    <div class="attribute"><span class="fk">🔗 businessNumber</span> — TEXT, מפתח זר → BUSINESSES(businessNumber)</div>
+                    <div class="attribute">serviceName — TEXT, שם השירות</div>
+                    <div class="attribute">description — TEXT, תיאור השירות</div>
+                    <div class="attribute">duration — INTEGER, משך הזמן בדקות</div>
+                    <div class="attribute">price — REAL, מחיר בשקלים</div>
+                </div>
+            </div>
+
+            <!-- Table 6: AVAILABILITY -->
+            <div class="schema-table">
+                <h3>📅 AVAILABILITY — זמינות</h3>
+                <p><strong>מטרה:</strong> להגדיר שעות פתיחה וזמינות של עסקים</p>
+                <p><strong style="color:#a78bfa;">קשר 1:N עם BUSINESSES</strong> — עסק אחד יכול להיות זמין בזמנים שונים</p>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 availabilityID</span> — INTEGER, מפתח ראשי</div>
+                    <div class="attribute"><span class="fk">🔗 businessNumber</span> — TEXT, מפתח זר → BUSINESSES(businessNumber)</div>
+                    <div class="attribute">dayOfWeek — TEXT, יום בשבוע</div>
+                    <div class="attribute">startTime — TEXT, שעת פתיחה (HH:MM)</div>
+                    <div class="attribute">endTime — TEXT, שעת סגירה (HH:MM)</div>
+                </div>
+            </div>
+
+            <!-- Table 7: CUSTOMERS -->
+            <div class="schema-table">
+                <h3>👥 CUSTOMERS — לקוחות</h3>
+                <p><strong>מטרה:</strong> לאחסן פרטי הלקוחות המזמינים תורים</p>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 customerID</span> — INTEGER, מפתח ראשי</div>
+                    <div class="attribute">firstName — TEXT, שם פרטי</div>
+                    <div class="attribute">lastName — TEXT, שם משפחה</div>
+                    <div class="attribute">email — TEXT, כתובת דוא״ל</div>
+                    <div class="attribute">phone — TEXT, מספר טלפון</div>
+                </div>
+            </div>
+
+            <!-- Table 8: APPOINTMENTS -->
+            <div class="schema-table">
+                <h3>📝 APPOINTMENTS — הזמנות</h3>
+                <p><strong>מטרה:</strong> לאחסן הזמנות לקוחות לשירותים</p>
+                <p><strong style="color:#a78bfa;">קשרים 1:N כפולים:</strong></p>
+                <ul style="margin: 0.5rem 0 0.75rem; padding-right:1.5rem; color:var(--text-secondary);">
+                    <li>CUSTOMERS → APPOINTMENTS (לקוח אחד מבצע הזמנות רבות)</li>
+                    <li>SERVICES → APPOINTMENTS (שירות אחד מוזמן הרבה פעמים)</li>
+                </ul>
+                <div class="attributes">
+                    <div class="attribute"><span class="key">🔑 appointmentID</span> — INTEGER, מפתח ראשי</div>
+                    <div class="attribute"><span class="fk">🔗 customerID</span> — INTEGER, מפתח זר → CUSTOMERS</div>
+                    <div class="attribute"><span class="fk">🔗 serviceID</span> — INTEGER, מפתח זר → SERVICES</div>
+                    <div class="attribute">appointmentDate — DATE, תאריך (YYYY-MM-DD)</div>
+                    <div class="attribute">appointmentTime — TEXT, שעה (HH:MM)</div>
+                    <div class="attribute">status — TEXT, pending / confirmed / completed / cancelled</div>
+                    <div class="attribute">bookingDate — DATETIME, תאריך יצירת ההזמנה</div>
+                </div>
+            </div>
+
+            <!-- Keys Summary -->
+            <section class="section">
+                <h2>🔑 סיכום מפתחות</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>סוג</th>
+                            <th>טבלה</th>
+                            <th>עמודה</th>
+                            <th>הסבר</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="key">PK</span></td><td>BUSINESSOWNER</td><td>ownerID</td><td>מזהה ייחודי לבעל עסק</td></tr>
+                        <tr><td><span class="key">PK</span></td><td>BUSINESSES</td><td>businessNumber</td><td>מספר עסק/ח.פ — מפתח ראשי טקסטואלי</td></tr>
+                        <tr><td><span class="fk">FK</span></td><td>BUSINESSES</td><td>ownerID</td><td>קישור לבעל העסק (1:N)</td></tr>
+                        <tr><td><span class="key">PK</span></td><td>BUSINESSCATEGORY</td><td>categoryID</td><td>מזהה ייחודי לקטגוריה</td></tr>
+                        <tr style="background:rgba(245,158,11,0.05);">
+                            <td><span class="key">PK</span></td><td>BUSINESSCATEGORYLINK</td><td>businessCategoryLinkID</td><td>מזהה שורת קשר N:M</td>
+                        </tr>
+                        <tr style="background:rgba(245,158,11,0.05);">
+                            <td><span class="fk">FK</span></td><td>BUSINESSCATEGORYLINK</td><td>businessNumber + categoryID</td><td>שני מפתחות זרים לקשר N:M</td>
+                        </tr>
+                        <tr><td><span class="key">PK</span></td><td>SERVICES</td><td>serviceID</td><td>מזהה ייחודי לשירות</td></tr>
+                        <tr><td><span class="fk">FK</span></td><td>SERVICES</td><td>businessNumber</td><td>קישור לעסק דרך ח.פ (1:N)</td></tr>
+                        <tr><td><span class="key">PK</span></td><td>CUSTOMERS</td><td>customerID</td><td>מזהה ייחודי ללקוח</td></tr>
+                        <tr><td><span class="key">PK</span></td><td>APPOINTMENTS</td><td>appointmentID</td><td>מזהה ייחודי להזמנה</td></tr>
+                        <tr><td><span class="fk">FK</span></td><td>APPOINTMENTS</td><td>customerID</td><td>קישור ללקוח (1:N)</td></tr>
+                        <tr><td><span class="fk">FK</span></td><td>APPOINTMENTS</td><td>serviceID</td><td>קישור לשירות (1:N)</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Relationships -->
+            <section class="section">
+                <h2>🔗 קשרים (Relationships)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>מ-טבלה</th>
+                            <th>ל-טבלה</th>
+                            <th>קורדינליות</th>
+                            <th>שם הקשר</th>
+                            <th>דוגמה</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>BUSINESSOWNER</td><td>BUSINESSES</td><td><span class="badge badge-primary">1:N</span></td><td>OWNS</td><td>בעל עסק אחד מחזיק עסקים מרובים</td></tr>
+                        <tr><td>BUSINESSES</td><td>SERVICES</td><td><span class="badge badge-primary">1:N</span></td><td>OFFERS</td><td>עסק אחד מציע שירותים מרובים</td></tr>
+                        <tr><td>BUSINESSES</td><td>AVAILABILITY</td><td><span class="badge badge-primary">1:N</span></td><td>HAS</td><td>עסק אחד זמין בשעות מרובות</td></tr>
+                        <tr style="background:rgba(245,158,11,0.05);">
+                            <td>BUSINESSES</td><td>BUSINESSCATEGORY</td><td><span class="badge badge-nm">N:M</span></td><td>BELONGS_TO</td><td>עסק בקטגוריות מרובות — דרך BUSINESSCATEGORYLINK</td>
+                        </tr>
+                        <tr><td>CUSTOMERS</td><td>APPOINTMENTS</td><td><span class="badge badge-primary">1:N</span></td><td>MAKES</td><td>לקוח אחד עושה הזמנות מרובות</td></tr>
+                        <tr><td>SERVICES</td><td>APPOINTMENTS</td><td><span class="badge badge-primary">1:N</span></td><td>BOOKED_FOR</td><td>שירות אחד מוזמן הרבה פעמים</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — הרשמת עסק חדש</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html" class="active">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>📝 הרשמת עסק חדש</h1>
+            <p>בחר קטגוריות מרובות — כי עסק אחד יכול להיות בתחומים שונים</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="successMessage" class="success-message" style="display:none;"></div>
+            <div id="errorMessage"   class="error-message"   style="display:none;"></div>
+
+            <!-- Step 1: Owner Details -->
+            <section class="section" id="ownerSection">
+                <h2>שלב 1: פרטי בעל העסק</h2>
+                <form id="ownerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">שם מלא *</label>
+                            <input type="text" id="fullName" placeholder="ישראל ישראלי" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">דוא״ל *</label>
+                            <input type="email" id="email" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">טלפון *</label>
+                            <input type="tel" id="phone" placeholder="05X-XXXXXXX" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">סיסמה *</label>
+                            <input type="password" id="password" placeholder="לפחות 6 תווים" required>
+                        </div>
+                    </div>
+                    <button type="submit">המשך לשלב 2 ←</button>
+                </form>
+            </section>
+
+            <!-- Step 2: Business Details -->
+            <section class="section" id="businessSection" style="display:none;">
+                <h2>שלב 2: פרטי העסק</h2>
+                <form id="businessForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="businessName">שם העסק *</label>
+                            <input type="text" id="businessName" placeholder="סטודיו צילום פלוס" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="businessNumber">מספר עסק / ח.פ *</label>
+                            <input type="text" id="businessNumber" placeholder="123456789" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">כתובת העסק *</label>
+                        <input type="text" id="location" placeholder="עיר, רחוב ומספר" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">תיאור העסק</label>
+                        <textarea id="description" placeholder="תאר את העסק שלך בכמה מילים..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="businessPhone">טלפון העסק *</label>
+                            <input type="tel" id="businessPhone" placeholder="05X-XXXXXXX" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="businessEmail">דוא״ל העסק *</label>
+                            <input type="email" id="businessEmail" placeholder="info@mybusiness.co.il" required>
+                        </div>
+                    </div>
+
+                    <!-- Category Selection -->
+                    <div style="margin-top:1.5rem;">
+                        <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+                            <label style="margin:0; font-size:1rem;">בחר קטגוריות לעסקך</label>
+                            <span class="badge badge-nm">קשר N:M</span>
+                        </div>
+
+                        <div class="nm-highlight" style="margin-bottom:1.25rem;">
+                            <strong style="color:#fbbf24;">✨ קשר רבים-לרבים (N:M):</strong>
+                            <span style="color:var(--text-secondary); margin-right:0.5rem;">
+                                עסק אחד יכול להיות ברישום בקטגוריות מרובות!
+                                צלם שגם מארגן אירועים? בחר שתי קטגוריות.
+                                כל בחירה יוצרת שורה חדשה בטבלת <code>BUSINESSCATEGORYLINK</code>.
+                            </span>
+                        </div>
+
+                        <div class="category-grid" id="categoriesContainer">
+                            <!-- Category chips rendered by JS -->
+                        </div>
+
+                        <!-- Custom Category -->
+                        <div class="custom-category-row">
+                            <label style="color:var(--text-accent); margin-bottom:0.5rem; display:block;">
+                                ➕ הוסף קטגוריה מותאמת אישית
+                            </label>
+                            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                                <input type="text" id="customCategoryInput"
+                                    placeholder="שם הקטגוריה החדשה..."
+                                    style="flex:1; min-width:200px;">
+                                <button type="button" id="addCustomCategoryBtn" class="btn btn-outline"
+                                    style="white-space:nowrap;">
+                                    הוסף קטגוריה
+                                </button>
+                            </div>
+                            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:0.5rem;">
+                                הקטגוריה תתווסף לרשימה ותשויך אוטומטית לעסק שלך
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:2rem;">
+                        <button type="submit" style="width:100%; padding:1rem; font-size:1.05rem;">
+                            🎉 סיים הרשמה
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Completion -->
+            <section class="section" id="completedSection" style="display:none;">
+                <h2>✅ עסק רשום בהצלחה!</h2>
+
+                <div class="info-box-success" style="margin-bottom:1.5rem;">
+                    <p style="color:#34d399; font-size:1.05rem; font-weight:600;">
+                        🎉 ברוכים הבאים למערכת! העסק שלך נרשם בהצלחה.
+                    </p>
+                    <ul style="margin-top:0.75rem; padding-right:1.5rem; color:var(--text-secondary);">
+                        <li>➕ להוסיף שירותים שאתה מציע</li>
+                        <li>📅 להגדיר זמנים פנויים</li>
+                        <li>👥 לראות הזמנות מלקוחות</li>
+                        <li>📊 לנהל את העסק שלך</li>
+                    </ul>
+                    <a href="../pages/services-management.html" class="btn" style="margin-top:1.25rem; display:inline-flex;">
+                        לך לניהול שירותים
+                    </a>
+                </div>
+
+                <div class="card">
+                    <h3>📋 פרטי העסק שנרשם:</h3>
+                    <div id="registeredBusinessInfo" style="margin-top:1rem;"></div>
+                </div>
+            </section>
+
+            <!-- Explanation Box -->
+            <div class="info-box-warning" style="margin-top:1.5rem;">
+                <h3 style="color:#fbbf24; margin-bottom:0.75rem; margin-top:0;">ℹ️ הסבר: קשר N:M — עסקים וקטגוריות</h3>
+                <p style="color:var(--text-secondary);">
+                    באמצעות טבלת הביניים <code>BUSINESSCATEGORYLINK</code> אנחנו פותרים את בעיית קשר רבים-לרבים:
+                </p>
+                <ul style="margin-top:0.75rem; padding-right:1.5rem; color:var(--text-secondary);">
+                    <li><strong style="color:var(--text-primary);">עסק אחד → קטגוריות מרובות</strong>: צלם שגם מעצב גרפי</li>
+                    <li><strong style="color:var(--text-primary);">קטגוריה אחת → עסקים מרובים</strong>: קטגוריית "צילום" עם הרבה צלמים</li>
+                </ul>
+                <p style="margin-top:0.75rem; color:var(--text-secondary);">
+                    כל שורה בטבלת <code>BUSINESSCATEGORYLINK</code> מכילה:
+                    <code>businessCategoryLinkID</code> (PK) +
+                    <code>businessNumber</code> (FK) +
+                    <code>categoryID</code> (FK)
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+
+    <script src="../js/database.js"></script>
+    <script>
+        let currentOwnerID = null;
+
+        // ---------- Render category chips ----------
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+
+            db.categories.forEach(cat => {
+                const chip = document.createElement('div');
+                chip.className = 'category-chip';
+                chip.innerHTML = `
+                    <input type="checkbox" id="cat_${cat.categoryID}" value="${cat.categoryID}">
+                    <label for="cat_${cat.categoryID}">
+                        <span class="cat-emoji">${cat.emoji || '✨'}</span>
+                        <span>${cat.categoryName}</span>
+                    </label>
+                `;
+                container.appendChild(chip);
+            });
+        }
+
+        // ---------- Add custom category ----------
+        document.getElementById('addCustomCategoryBtn').addEventListener('click', () => {
+            const input = document.getElementById('customCategoryInput');
+            const name  = input.value.trim();
+            if (!name) return;
+
+            const newCat = db.addCategory(name, '✨');
+            input.value = '';
+
+            // Add chip immediately
+            const container = document.getElementById('categoriesContainer');
+            const chip = document.createElement('div');
+            chip.className = 'category-chip';
+            chip.innerHTML = `
+                <input type="checkbox" id="cat_${newCat.categoryID}" value="${newCat.categoryID}" checked>
+                <label for="cat_${newCat.categoryID}">
+                    <span class="cat-emoji">✨</span>
+                    <span>${newCat.categoryName}</span>
+                </label>
+            `;
+            container.appendChild(chip);
+
+            // Show success feedback
+            const btn = document.getElementById('addCustomCategoryBtn');
+            const orig = btn.textContent;
+            btn.textContent = '✅ נוסף!';
+            btn.style.background = 'rgba(16,185,129,0.2)';
+            setTimeout(() => {
+                btn.textContent = orig;
+                btn.style.background = '';
+            }, 1800);
+        });
+
+        // ---------- Step 1: Register Owner ----------
+        document.getElementById('ownerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const email    = document.getElementById('email').value.trim();
+            const phone    = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (fullName && email && phone && password) {
+                const owner  = db.addBusinessOwner(fullName, email, phone, password);
+                currentOwnerID = owner.ownerID;
+
+                document.getElementById('ownerSection').style.display = 'none';
+                document.getElementById('businessSection').style.display = 'block';
+                renderCategories();
+                document.getElementById('businessSection').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // ---------- Step 2: Register Business ----------
+        document.getElementById('businessForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const businessName   = document.getElementById('businessName').value.trim();
+            const businessNumber = document.getElementById('businessNumber').value.trim();
+            const location       = document.getElementById('location').value.trim();
+            const description    = document.getElementById('description').value.trim();
+            const businessPhone  = document.getElementById('businessPhone').value.trim();
+            const businessEmail  = document.getElementById('businessEmail').value.trim();
+
+            if (!businessName || !businessNumber || !location || !businessPhone || !businessEmail) return;
+
+            const business = db.addBusiness(
+                currentOwnerID, businessName, businessNumber,
+                location, description, businessPhone, businessEmail
+            );
+
+            // Link checked categories
+            const checked = document.querySelectorAll('#categoriesContainer input[type="checkbox"]:checked');
+            checked.forEach(cb => db.addCategoryToBusinesses(business.businessNumber, parseInt(cb.value)));
+
+            // Show completion
+            document.getElementById('businessSection').style.display = 'none';
+            document.getElementById('completedSection').style.display = 'block';
+
+            const owner      = db.businessOwners.find(o => o.ownerID === currentOwnerID);
+            const categories = db.getCategoriesForBusiness(business.businessNumber);
+
+            const catTags = categories.map(c =>
+                `<span class="badge badge-primary" style="margin:2px;">${c.emoji || '✨'} ${c.categoryName}</span>`
+            ).join(' ');
+
+            document.getElementById('registeredBusinessInfo').innerHTML = `
+                <table>
+                    <tbody>
+                        <tr><td style="font-weight:600; width:160px;">שם בעל העסק</td><td>${owner.fullName}</td></tr>
+                        <tr><td style="font-weight:600;">שם העסק</td><td>${business.businessName}</td></tr>
+                        <tr><td style="font-weight:600;">מספר עסק</td><td>${business.businessNumber}</td></tr>
+                        <tr><td style="font-weight:600;">כתובת</td><td>${business.location}</td></tr>
+                        <tr><td style="font-weight:600;">קטגוריות (N:M)</td><td>${catTags || 'לא נבחרו'}</td></tr>
+                        <tr><td style="font-weight:600;">טלפון</td><td>${business.phone}</td></tr>
+                        <tr><td style="font-weight:600;">דוא״ל</td><td>${business.email}</td></tr>
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('completedSection').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Initial render
+        renderCategories();
+    </script>
+</body>
+</html>

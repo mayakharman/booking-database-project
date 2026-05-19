@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — לוח ממשל עסק</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html" class="active">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>📊 לוח ממשל עסק</h1>
+            <p>ניהול ומעקב אחר הזמנות ושירותי העסק שלך</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Business Selection -->
+            <section class="section">
+                <h2>בחר עסק</h2>
+                <div class="form-group">
+                    <label for="businessSelect">בחר את העסק שלך *</label>
+                    <select id="businessSelect" onchange="loadDashboard()">
+                        <option value="">-- בחר עסק --</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="section" id="statsSection" style="display:none;">
+                <h2>📈 סטטיסטיקות</h2>
+                <div class="grid">
+                    <div class="stat-card">
+                        <h3>📋 שירותים</h3>
+                        <span class="stat-number" id="totalServices">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>📅 הזמנות</h3>
+                        <span class="stat-number green" id="totalAppointments">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>✅ מאושרות</h3>
+                        <span class="stat-number" id="confirmedAppointments">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🏷️ קטגוריות</h3>
+                        <p style="color:var(--text-accent); font-size:0.9rem; margin-top:0.5rem;">
+                            <span id="businessCategories">--</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Business Info -->
+            <section class="section" id="businessInfoSection" style="display:none;">
+                <h2>📌 פרטי העסק</h2>
+                <div id="businessInfo"></div>
+            </section>
+
+            <!-- Services -->
+            <section class="section" id="servicesSection" style="display:none;">
+                <h2>🛠️ שירותים</h2>
+                <div id="servicesList"></div>
+            </section>
+
+            <!-- Recent Appointments -->
+            <section class="section" id="appointmentsSection" style="display:none;">
+                <h2>📅 הזמנות אחרונות</h2>
+                <div id="appointmentsList"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+
+    <script src="../js/database.js"></script>
+    <script>
+        // טעינת עסקים
+        function loadBusinesses() {
+            const select = document.getElementById('businessSelect');
+            select.innerHTML = '<option value="">-- בחר עסק --</option>';
+
+            db.businesses.forEach(business => {
+                const option = document.createElement('option');
+                option.value = business.businessNumber;
+                option.textContent = business.businessName;
+                select.appendChild(option);
+            });
+        }
+
+        // טעינת לוח מחוונים
+        function loadDashboard() {
+            const businessNumber = document.getElementById('businessSelect').value;
+
+            if (!businessNumber) {
+                document.getElementById('statsSection').style.display = 'none';
+                document.getElementById('businessInfoSection').style.display = 'none';
+                document.getElementById('servicesSection').style.display = 'none';
+                document.getElementById('appointmentsSection').style.display = 'none';
+                return;
+            }
+
+            const business = db.businesses.find(b => b.businessNumber === businessNumber);
+            const services = db.getServicesByBusiness(businessNumber);
+            const appointments = db.getAppointmentsByBusiness(businessNumber);
+            const categories = db.getCategoriesForBusiness(businessNumber);
+
+            // סטטיסטיקות
+            document.getElementById('statsSection').style.display = 'block';
+            document.getElementById('totalServices').textContent = services.length;
+            document.getElementById('totalAppointments').textContent = appointments.length;
+            document.getElementById('confirmedAppointments').textContent = 
+                appointments.filter(a => a.status === 'confirmed').length;
+            document.getElementById('businessCategories').textContent = 
+                categories.map(c => c.categoryName).join(', ') || 'אין קטגוריות';
+
+            // פרטי עסק
+            document.getElementById('businessInfoSection').style.display = 'block';
+            document.getElementById('businessInfo').innerHTML = `
+                <table>
+                    <tr>
+                        <th>שדה</th>
+                        <th>ערך</th>
+                    </tr>
+                    <tr>
+                        <td>שם העסק</td>
+                        <td>${business.businessName}</td>
+                    </tr>
+                    <tr>
+                        <td>מספר עסק</td>
+                        <td>${business.businessNumber}</td>
+                    </tr>
+                    <tr>
+                        <td>מיקום</td>
+                        <td>${business.location}</td>
+                    </tr>
+                    <tr>
+                        <td>תיאור</td>
+                        <td>${business.description || 'ללא תיאור'}</td>
+                    </tr>
+                    <tr>
+                        <td>טלפון</td>
+                        <td>${business.phone}</td>
+                    </tr>
+                    <tr>
+                        <td>דוא״ל</td>
+                        <td>${business.email}</td>
+                    </tr>
+                </table>
+            `;
+
+            // שירותים
+            document.getElementById('servicesSection').style.display = 'block';
+            const servicesList = document.getElementById('servicesList');
+            
+            if (services.length === 0) {
+                servicesList.innerHTML = '<p style="text-align: center; color: #999;">אין שירותים עדיין</p>';
+            } else {
+                servicesList.innerHTML = services.map(service => `
+                    <div class="card">
+                        <h3>${service.serviceName}</h3>
+                        <p>${service.description}</p>
+                        <p><strong>משך:</strong> ${service.duration} דקות | <strong>מחיר:</strong> ₪${service.price}</p>
+                    </div>
+                `).join('');
+            }
+
+            // הזמנות
+            document.getElementById('appointmentsSection').style.display = 'block';
+            const appointmentsList = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                appointmentsList.innerHTML = '<p style="text-align: center; color: #999;">אין הזמנות עדיין</p>';
+            } else {
+                const appointmentsHTML = appointments.slice(0, 5).map(apt => {
+                    const service = db.services.find(s => s.serviceID === apt.serviceID);
+                    const customer = db.customers.find(c => c.customerID === apt.customerID);
+                    
+                    let statusColor = 'pending';
+                    let statusText = 'בהמתנה';
+                    if (apt.status === 'confirmed') {
+                        statusColor = 'confirmed';
+                        statusText = 'מאושרת';
+                    } else if (apt.status === 'completed') {
+                        statusColor = 'completed';
+                        statusText = 'הושלמה';
+                    } else if (apt.status === 'cancelled') {
+                        statusColor = 'cancelled';
+                        statusText = 'בוטלה';
+                    }
+
+                    return `
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h3>${service.serviceName}</h3>
+                                    <p><strong>לקוח:</strong> ${customer.firstName} ${customer.lastName}</p>
+                                    <p><strong>תאריך:</strong> ${apt.appointmentDate} | <strong>שעה:</strong> ${apt.appointmentTime}</p>
+                                    <p><strong>טלפון:</strong> ${customer.phone}</p>
+                                </div>
+                                <span class="status ${statusColor}">${statusText}</span>
+                            </div>
+                            <div style="margin-top: 1rem;">
+                                ${apt.status === 'pending' ? `
+                                    <button class="btn" onclick="updateStatus(${apt.appointmentID}, 'confirmed')">אשר</button>
+                                    <button class="btn danger" onclick="updateStatus(${apt.appointmentID}, 'cancelled')" style="margin-right: 0.5rem;">בטל</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                appointmentsList.innerHTML = appointmentsHTML;
+            }
+        }
+
+        // עדכן סטטוס הזמנה
+        function updateStatus(appointmentID, newStatus) {
+            db.updateAppointmentStatus(appointmentID, newStatus);
+            loadDashboard();
+        }
+
+        // אתחול
+        loadBusinesses();
+    </script>
+</body>
+</html>

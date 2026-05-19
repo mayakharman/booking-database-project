@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — לוח הזמנות</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html" class="active">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>📅 לוח הזמנות</h1>
+            <p>צפה בכל ההזמנות, סטטיסטיקות ולקוחות במערכת</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Statistics -->
+            <section class="section">
+                <h2>📊 סטטיסטיקות כלליות</h2>
+                <div class="grid">
+                    <div class="stat-card">
+                        <h3>📅 סה״כ הזמנות</h3>
+                        <span class="stat-number" id="totalAppointments">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>✅ מאושרות</h3>
+                        <span class="stat-number green" id="confirmedAppointments">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>⏳ בהמתנה</h3>
+                        <span class="stat-number orange" id="pendingAppointments">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>👥 לקוחות</h3>
+                        <span class="stat-number pink" id="totalCustomers">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments Table -->
+            <section class="section">
+                <h2>📋 רשימת הזמנות</h2>
+                <div id="appointmentsTable"></div>
+            </section>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <h3 style="color:var(--accent-teal); margin-bottom:0.75rem;">📚 קשרים בטבלה</h3>
+                <p><strong>קשרים 1:N מרובים:</strong></p>
+                <ul style="padding-right:1.5rem;">
+                    <li><strong>CUSTOMERS → APPOINTMENTS:</strong> לקוח אחד עושה הזמנות רבות</li>
+                    <li><strong>SERVICES → APPOINTMENTS:</strong> שירות אחד מוזמן הרבה פעמים</li>
+                </ul>
+                <p style="margin-top:0.75rem;">כל הזמנה מקשרת לקוח ושירות דרך:</p>
+                <ul style="padding-right:1.5rem;">
+                    <li><code>customerID</code> (Foreign Key → CUSTOMERS)</li>
+                    <li><code>serviceID</code> (Foreign Key → SERVICES)</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+
+    <script src="../js/database.js"></script>
+    <script>
+        function loadDashboard() {
+            // סטטיסטיקות
+            const appointments = db.appointments;
+            const customers = db.customers;
+            
+            document.getElementById('totalAppointments').textContent = appointments.length;
+            document.getElementById('confirmedAppointments').textContent = 
+                appointments.filter(a => a.status === 'confirmed').length;
+            document.getElementById('pendingAppointments').textContent = 
+                appointments.filter(a => a.status === 'pending').length;
+            document.getElementById('totalCustomers').textContent = customers.length;
+
+            // טבלת הזמנות
+            const container = document.getElementById('appointmentsTable');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">אין הזמנות במערכת</p>';
+                return;
+            }
+
+            const html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>מזהה</th>
+                            <th>לקוח</th>
+                            <th>שירות</th>
+                            <th>תאריך</th>
+                            <th>שעה</th>
+                            <th>סטטוס</th>
+                            <th>פעולות</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${appointments.map(apt => {
+                            const customer = db.customers.find(c => c.customerID === apt.customerID);
+                            const service = db.services.find(s => s.serviceID === apt.serviceID);
+                            const business = db.businesses.find(b => b.businessNumber === service.businessNumber);
+                            
+                            let statusClass = 'pending';
+                            let statusText = 'בהמתנה';
+                            if (apt.status === 'confirmed') {
+                                statusClass = 'confirmed';
+                                statusText = 'מאושרת';
+                            } else if (apt.status === 'completed') {
+                                statusClass = 'completed';
+                                statusText = 'הושלמה';
+                            } else if (apt.status === 'cancelled') {
+                                statusClass = 'cancelled';
+                                statusText = 'בוטלה';
+                            }
+
+                            return `
+                                <tr>
+                                    <td>#${apt.appointmentID}</td>
+                                    <td>${customer.firstName} ${customer.lastName}</td>
+                                    <td>
+                                        <strong>${service.serviceName}</strong><br>
+                                        <small>${business.businessName}</small>
+                                    </td>
+                                    <td>${apt.appointmentDate}</td>
+                                    <td>${apt.appointmentTime}</td>
+                                    <td>
+                                        <span class="status ${statusClass}">${statusText}</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn" onclick="viewDetails(${apt.appointmentID})" style="padding: 0.5rem 1rem; font-size: 0.9rem;">פרטים</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function viewDetails(appointmentID) {
+            const apt = db.appointments.find(a => a.appointmentID === appointmentID);
+            const customer = db.customers.find(c => c.customerID === apt.customerID);
+            const service = db.services.find(s => s.serviceID === apt.serviceID);
+            const business = db.businesses.find(b => b.businessNumber === service.businessNumber);
+
+            alert(`
+פרטי הזמנה #${apt.appointmentID}
+
+לקוח:
+${customer.firstName} ${customer.lastName}
+${customer.email}
+${customer.phone}
+
+שירות:
+${service.serviceName}
+עסק: ${business.businessName}
+משך: ${service.duration} דקות
+מחיר: ₪${service.price}
+
+זמן:
+${apt.appointmentDate} בשעה ${apt.appointmentTime}
+
+סטטוס: ${apt.status}
+            `);
+        }
+
+        // אתחול
+        loadDashboard();
+    </script>
+</body>
+</html>

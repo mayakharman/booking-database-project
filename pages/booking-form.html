@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — הזמנת תור</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html" class="active">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>📅 הזמנת תור</h1>
+            <p>בחר עסק, שירות, תאריך ושעה — ואשר את הזמנתך</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="successMessage" class="success-message" style="display:none;"></div>
+            <div id="errorMessage" class="error-message" style="display:none;"></div>
+
+            <!-- Step 1: Choose Business -->
+            <section class="section">
+                <h2>שלב 1: בחר עסק</h2>
+                <div class="grid">
+                    <div id="businessesContainer"></div>
+                </div>
+            </section>
+
+            <!-- Step 2: Choose Service -->
+            <section class="section" id="serviceSection" style="display:none;">
+                <h2>שלב 2: בחר שירות</h2>
+                <div id="servicesContainer" class="grid"></div>
+            </section>
+
+            <!-- Step 3: Choose Date & Time -->
+            <section class="section" id="dateTimeSection" style="display:none;">
+                <h2>שלב 3: בחר תאריך ושעה</h2>
+                <form id="bookingForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="appointmentDate">תאריך *</label>
+                            <input type="date" id="appointmentDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointmentTime">שעה *</label>
+                            <input type="time" id="appointmentTime" required>
+                        </div>
+                    </div>
+
+                    <h3>פרטי הלקוח</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customerFirstName">שם פרטי *</label>
+                            <input type="text" id="customerFirstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerLastName">שם משפחה *</label>
+                            <input type="text" id="customerLastName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customerEmail">דוא״ל *</label>
+                            <input type="email" id="customerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">טלפון *</label>
+                            <input type="tel" id="customerPhone" required>
+                        </div>
+                    </div>
+
+                    <button type="submit">הזמן עכשיו</button>
+                </form>
+            </section>
+
+            <!-- Step 4: Confirmation -->
+            <section class="section" id="confirmationSection" style="display:none;">
+                <h2>✅ ההזמנה אושרה!</h2>
+                <div class="info-box-success">
+                    <h3 style="color:#34d399; margin-bottom:1rem;">🎉 ההזמנה שלך נוצרה בהצלחה!</h3>
+                    <div id="confirmationDetails"></div>
+                    <a href="../pages/booking-form.html" class="btn" style="margin-top:1.25rem; display:inline-flex;">הזמן עוד תור</a>
+                </div>
+            </section>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <h3 style="color:var(--accent-teal); margin-bottom:0.75rem;">📚 קשרים בטבלה</h3>
+                <p><strong>קשרים 1:N:</strong></p>
+                <ul style="padding-right:1.5rem;">
+                    <li>BUSINESSES → SERVICES: כל עסק מציע שירותים רבים</li>
+                    <li>CUSTOMERS → APPOINTMENTS: כל לקוח עושה הזמנות רבות</li>
+                    <li>SERVICES → APPOINTMENTS: כל שירות מוזמן הרבה פעמים</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+
+    <script src="../js/database.js"></script>
+    <script>
+        let selectedBusinessNumber = null;
+        let selectedServiceID = null;
+
+        // טעינת עסקים
+        function loadBusinesses() {
+            const container = document.getElementById('businessesContainer');
+            container.innerHTML = '';
+
+            db.businesses.forEach(business => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.style.cursor = 'pointer';
+                div.style.transition = 'all 0.3s';
+                div.innerHTML = `
+                    <h3>${business.businessName}</h3>
+                    <p><strong>קטגוריה:</strong> ${db.getCategoriesForBusiness(business.businessNumber).map(c => c.categoryName).join(', ')}</p>
+                    <p><strong>מיקום:</strong> ${business.location}</p>
+                    <p><strong>טלפון:</strong> ${business.phone}</p>
+                    <button class="btn" style="width: 100%;">בחר</button>
+                `;
+
+                div.addEventListener('click', () => selectBusiness(business.businessNumber));
+                div.addEventListener('mouseover', () => div.style.transform = 'translateY(-5px)');
+                div.addEventListener('mouseout', () => div.style.transform = 'translateY(0)');
+
+                container.appendChild(div);
+            });
+        }
+
+        // בחר עסק
+        function selectBusiness(businessNumber) {
+            selectedBusinessNumber = businessNumber;
+            selectedServiceID = null;
+            
+            document.getElementById('serviceSection').style.display = 'block';
+            loadServices();
+            document.getElementById('serviceSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // טעינת שירותים
+        function loadServices() {
+            const container = document.getElementById('servicesContainer');
+            container.innerHTML = '';
+
+            const services = db.getServicesByBusiness(selectedBusinessNumber);
+            
+            if (services.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">אין שירותים זמינים לעסק זה</p>';
+                return;
+            }
+            
+            services.forEach(service => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.style.cursor = 'pointer';
+                div.style.transition = 'all 0.3s';
+                div.innerHTML = `
+                    <h3>${service.serviceName}</h3>
+                    <p>${service.description}</p>
+                    <p><strong>משך:</strong> ${service.duration} דקות</p>
+                    <p style="font-size: 1.3rem; color: #667eea;"><strong>₪${service.price}</strong></p>
+                    <button class="btn" style="width: 100%;">בחר שירות</button>
+                `;
+                
+                div.addEventListener('click', () => selectService(service.serviceID));
+                div.addEventListener('mouseover', () => div.style.transform = 'translateY(-5px)');
+                div.addEventListener('mouseout', () => div.style.transform = 'translateY(0)');
+                
+                container.appendChild(div);
+            });
+        }
+
+        // בחר שירות
+        function selectService(serviceID) {
+            selectedServiceID = serviceID;
+            
+            // הגדר תאריך מינימום לכן
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointmentDate').min = today;
+            
+            document.getElementById('dateTimeSection').style.display = 'block';
+            document.getElementById('dateTimeSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // הוסף הזמנה
+        document.getElementById('bookingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const appointmentDate = document.getElementById('appointmentDate').value;
+            const appointmentTime = document.getElementById('appointmentTime').value;
+            const firstName = document.getElementById('customerFirstName').value;
+            const lastName = document.getElementById('customerLastName').value;
+            const email = document.getElementById('customerEmail').value;
+            const phone = document.getElementById('customerPhone').value;
+
+            if (appointmentDate && appointmentTime && firstName && lastName && email && phone) {
+                // בדוק או צור לקוח
+                let customer = db.getCustomerByEmail(email);
+                if (!customer) {
+                    customer = db.addCustomer(firstName, lastName, email, phone);
+                }
+
+                // צור הזמנה עם בדיקת קונפליקט
+                let appointment;
+                try {
+                    appointment = db.addAppointment(
+                        customer.customerID,
+                        selectedServiceID,
+                        appointmentDate,
+                        appointmentTime
+                    );
+                } catch (err) {
+                    const errBox = document.getElementById('errorMessage');
+                    errBox.textContent = err.message;
+                    errBox.style.display = 'block';
+                    setTimeout(() => errBox.style.display = 'none', 5000);
+                    return;
+                }
+
+                // הצג אישור
+                const service = db.services.find(s => s.serviceID === selectedServiceID);
+                const business = db.businesses.find(b => b.businessNumber === service.businessNumber);
+
+                document.getElementById('bookingForm').style.display = 'none';
+                document.getElementById('dateTimeSection').style.display = 'none';
+                document.getElementById('confirmationSection').style.display = 'block';
+
+                document.getElementById('confirmationDetails').innerHTML = `
+                    <table style="margin-top: 1rem;">
+                        <tr>
+                            <td><strong>עסק:</strong></td>
+                            <td>${business.businessName}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>שירות:</strong></td>
+                            <td>${service.serviceName}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>תאריך:</strong></td>
+                            <td>${appointmentDate}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>שעה:</strong></td>
+                            <td>${appointmentTime}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>משך:</strong></td>
+                            <td>${service.duration} דקות</td>
+                        </tr>
+                        <tr>
+                            <td><strong>מחיר:</strong></td>
+                            <td>₪${service.price}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>שם הלקוח:</strong></td>
+                            <td>${firstName} ${lastName}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>דוא״ל:</strong></td>
+                            <td>${email}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>טלפון:</strong></td>
+                            <td>${phone}</td>
+                        </tr>
+                    </table>
+                `;
+
+                document.getElementById('confirmationSection').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // אתחול
+        loadBusinesses();
+
+        // הגדר תאריך מינימום
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('appointmentDate').min = today;
+    </script>
+</body>
+</html>

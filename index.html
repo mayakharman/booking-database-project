@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — מערכת הזמנות לעסקים</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Animated background blobs -->
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="pages/sql-statements.html">SQL</a></li>
+            <li><a href="pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="pages/services-management.html">ניהול שירותים</a></li>
+            <li><a href="pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="index.html" class="active">בית</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <div class="hero-badge">⚡ פרויקט בסיס נתונים · קורס ניהול מסדי נתונים</div>
+            <h1>מערכת הזמנות<br>לעסקים</h1>
+            <p>
+                פלטפורמה מקוונת המאפשרת לבעלי עסקים להציע שירותים ולקוחות להזמין תורים —
+                עם ניהול קטגוריות גמיש, תרשים ERD ומסד נתונים מלא.
+            </p>
+            <div class="hero-buttons">
+                <a href="pages/business-registration.html" class="btn">התחל הרשמה</a>
+                <a href="pages/booking-form.html" class="btn btn-outline">הזמן תור</a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">8</span>
+                    <span class="hero-stat-label">טבלאות במסד הנתונים</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">N:M</span>
+                    <span class="hero-stat-label">קשר רבים-לרבים</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">16</span>
+                    <span class="hero-stat-label">קטגוריות עסקים</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">CRUD</span>
+                    <span class="hero-stat-label">פעולות בסיס נתונים</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <div class="container">
+
+            <!-- Overview Section -->
+            <section class="section">
+                <h2>📋 סקירת המערכת</h2>
+                <p>
+                    מערכת זו היא פלטפורמה מקוונת המאפשרת לבעלי עסקים — צלמים, ספרים, מטפלים, מאמני כושר ועוד —
+                    להציע שירותים, ולאפשר ללקוחות להזמין תורים בקלות.
+                </p>
+                <p>
+                    הפרויקט משלב את כל הקונספטים שנלמדו בקורס:
+                    <strong>ישויות, תכונות, קשרים, קורדינליות וטבלאות ביניים</strong>.
+                    עסק אחד יכול להשתייך לקטגוריות מרובות — כך מיוצג קשר <strong>N:M</strong>
+                    מלא דרך טבלת הביניים <code>BUSINESSCATEGORYLINK</code>.
+                </p>
+
+                <div class="nm-highlight" style="margin-top:1.5rem;">
+                    <strong style="color:#fbbf24;">🔗 קשר N:M מרכזי:</strong>
+                    <span style="color:var(--text-secondary); margin-right:0.5rem;">
+                        עסק ↔ קטגוריה דרך <code>BUSINESSCATEGORYLINK</code> —
+                        צלם שגם מארגן אירועים יכול להיות רשום בשתי קטגוריות בו-זמנית!
+                    </span>
+                </div>
+            </section>
+
+            <!-- Key Features -->
+            <section class="section">
+                <h2>✨ תכונות המערכת</h2>
+                <div class="grid">
+                    <div class="card feature-card">
+                        <div class="card-icon">📱</div>
+                        <h3>רישום בעל עסק</h3>
+                        <p>בעלי עסקים יכולים להירשם ולבחור קטגוריות מרובות — כי עסק אחד יכול לשייך עצמו לתחומים שונים</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="card-icon">🛠️</div>
+                        <h3>ניהול שירותים</h3>
+                        <p>הוספה, עריכה ומחיקה של שירותים בכל עסק — עם משך זמן ומחיר</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="card-icon">📅</div>
+                        <h3>הזמנת תורים</h3>
+                        <p>לקוחות בוחרים עסק, שירות, תאריך ושעה — ומקבלים אישור הזמנה</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="card-icon">📊</div>
+                        <h3>לוח מחוונים</h3>
+                        <p>בעלי עסקים רואים הזמנות, סטטיסטיקות ויכולים לאשר או לבטל הזמנות</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="card-icon">🗂️</div>
+                        <h3>16 קטגוריות</h3>
+                        <p>מצילום ועד טיפוח חיות מחמד — ועם אפשרות להוסיף קטגוריה מותאמת אישית</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="card-icon">🔐</div>
+                        <h3>מספר עסקים</h3>
+                        <p>כל בעל עסק יכול להחזיק עסקים מרובים — קשר 1:N בין BUSINESSOWNER ל-BUSINESSES</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Database Concepts -->
+            <section class="section">
+                <h2>📚 קונספטים של מסדי נתונים</h2>
+
+                <h3>1️⃣ ישויות (Entities)</h3>
+                <ul>
+                    <li><strong>BUSINESSOWNER</strong> — מידע על בעלי העסקים</li>
+                    <li><strong>BUSINESSES</strong> — פרטי העסקים עצמם</li>
+                    <li><strong>SERVICES</strong> — שירותים המוצעים על ידי כל עסק</li>
+                    <li><strong>CUSTOMERS</strong> — מידע על לקוחות</li>
+                    <li><strong>APPOINTMENTS</strong> — הזמנות תורים</li>
+                    <li><strong>BUSINESSCATEGORY</strong> — קטגוריות עסקים (16 קטגוריות)</li>
+                    <li><strong>BUSINESSCATEGORYLINK</strong> — טבלת ביניים N:M</li>
+                    <li><strong>AVAILABILITY</strong> — זמנים פנויים לעסקים</li>
+                </ul>
+
+                <h3>2️⃣ קשרים (Relationships) וקורדינליות</h3>
+                <div class="grid" style="margin-top:1rem;">
+                    <div class="card">
+                        <h4>📍 אחד-לרבים (1:N)</h4>
+                        <p><strong>BUSINESSOWNER → BUSINESSES</strong><br>בעל עסק אחד יכול להחזיק עסקים מרובים</p>
+                    </div>
+                    <div class="card">
+                        <h4>📍 אחד-לרבים (1:N)</h4>
+                        <p><strong>BUSINESSES → SERVICES</strong><br>עסק אחד מציע שירותים רבים</p>
+                    </div>
+                    <div class="card">
+                        <h4>📍 אחד-לרבים (1:N)</h4>
+                        <p><strong>CUSTOMERS → APPOINTMENTS</strong><br>לקוח אחד יכול לעשות הזמנות רבות</p>
+                    </div>
+                    <div class="card" style="border-color:rgba(245,158,11,0.4); background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(239,68,68,0.05))">
+                        <h4 style="color:#fbbf24;">🔗 רבים-לרבים (N:M)</h4>
+                        <p><strong>BUSINESSES ↔ BUSINESSCATEGORY</strong><br>
+                        עסק אחד → קטגוריות מרובות<br>
+                        קטגוריה אחת → עסקים מרובים<br>
+                        <span style="color:#fbbf24; font-size:0.85rem;">⭐ טבלת ביניים: BUSINESSCATEGORYLINK</span></p>
+                    </div>
+                </div>
+
+                <h3>3️⃣ מפתחות (Keys)</h3>
+                <ul>
+                    <li><span class="key">🔑 PK</span> <strong>מפתח ראשי</strong> — מזהה ייחודי לכל שורה (ownerID, businessID וכו')</li>
+                    <li><span class="fk">🔗 FK</span> <strong>מפתח זר</strong> — קישור בין ישויות (ownerID בטבלת BUSINESSES)</li>
+                </ul>
+
+                <h3>4️⃣ טבלת ביניים (Junction Table)</h3>
+                <div class="nm-highlight">
+                    <strong>BUSINESSCATEGORYLINK</strong> מחברת בין BUSINESSES לבין BUSINESSCATEGORY.
+                    כל שורה מייצגת זיקה בין עסק וקטגוריה:
+                    <ul style="margin-top:0.75rem; padding-right:1.5rem;">
+                        <li>עסק אחד → קטגוריות מרובות (צלם + מארגן אירועים)</li>
+                        <li>קטגוריה אחת → עסקים מרובים (כל הצלמים תחת "צילום")</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Quick Start -->
+            <section class="section">
+                <h2>🚀 בואו נתחיל</h2>
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-icon">👤</div>
+                        <h3>בעלי עסקים חדשים</h3>
+                        <p>הירשם, בחר קטגוריות מרובות והתחל להציע שירותים</p>
+                        <a href="pages/business-registration.html" class="btn" style="margin-top:1rem; width:100%;">התחל הרשמה</a>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🔍</div>
+                        <h3>לקוחות הרוצים להזמין</h3>
+                        <p>מצא שירות, בחר תאריך ושעה והזמן תור בקלות</p>
+                        <a href="pages/booking-form.html" class="btn" style="margin-top:1rem; width:100%;">הזמן עכשיו</a>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">📚</div>
+                        <h3>למד על מסד הנתונים</h3>
+                        <p>חקור את תרשים ERD, עיצוב הטבלאות ומשפטי SQL</p>
+                        <a href="pages/erd-diagram.html" class="btn btn-outline" style="margin-top:1rem; width:100%;">צפה בעיצוב</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Architecture -->
+            <section class="section">
+                <h2>🏗️ ארכיטקטורת המערכת</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3>1. שכבת ממשק (Frontend)</h3>
+                        <ul>
+                            <li>עמודי HTML לכל תפקיד</li>
+                            <li>CSS מגיב עם תמיכת RTL לעברית</li>
+                            <li>JavaScript אינטראקטיבי לטפסים</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>2. שכבת נתונים (Database)</h3>
+                        <ul>
+                            <li>localStorage לאחסון מקומי בדפדפן</li>
+                            <li>8 טבלאות עם קשרים מגוונים</li>
+                            <li>16 קטגוריות + אפשרות קטגוריה מותאמת</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>3. שכבת לוגיקה (Logic)</h3>
+                        <ul>
+                            <li>מחלקת Database בנויה ב-JavaScript</li>
+                            <li>פעולות CRUD מלאות</li>
+                            <li>שאילתות JOIN וסטטיסטיקות</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Course Connection -->
+            <section class="section">
+                <h2>🎓 קשור לקורס ניהול מסדי נתונים</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>נושא</th>
+                            <th>הדגמה בפרויקט</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>מודל ישויות-קשרים (ER)</td><td>תרשים ERD מלא בעמוד "תרשים ERD"</td></tr>
+                        <tr><td>ישויות (Entities)</td><td>8 ישויות שונות במערכת</td></tr>
+                        <tr><td>תכונות (Attributes)</td><td>כל ישות בעלת תכונות מתאימות</td></tr>
+                        <tr><td>מפתחות ראשיים (PK)</td><td>כל טבלה עם מפתח ראשי ייחודי</td></tr>
+                        <tr><td>מפתחות זרים (FK)</td><td>קשרים בין כל הטבלאות</td></tr>
+                        <tr><td>קורדינליות (1:N)</td><td>BUSINESSOWNER → BUSINESSES</td></tr>
+                        <tr><td>קורדינליות (N:M)</td><td>BUSINESSES ↔ BUSINESSCATEGORY</td></tr>
+                        <tr><td>טבלת ביניים (Junction Table)</td><td>BUSINESSCATEGORYLINK</td></tr>
+                        <tr><td>SQL DDL</td><td>משפטי CREATE TABLE מלאים</td></tr>
+                        <tr><td>קטגוריות מרובות לעסק</td><td>16 קטגוריות + אפשרות מותאמת אישית</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <h3 style="color:var(--accent-teal); margin-bottom:0.75rem;">ℹ️ הערות חשובות</h3>
+                <ul style="padding-right:1.5rem;">
+                    <li>כל הנתונים מאוחסנים ב-Local Storage של הדפדפן</li>
+                    <li>הנתונים בדוגמה הם לצורכי בדיקה בלבד</li>
+                    <li>בעסק ממשי ייעשה שימוש ב-backend server ו-DBMS מלא</li>
+                    <li>המערכת תומכת RTL מלא לעברית ומגיבה למובייל</li>
+                </ul>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+</body>
+</html>

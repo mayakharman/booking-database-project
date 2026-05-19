@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookIt — ניהול שירותים</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="../pages/sql-statements.html">SQL</a></li>
+            <li><a href="../pages/erd-diagram.html">תרשים ERD</a></li>
+            <li><a href="../pages/database-design.html">עיצוב מסד הנתונים</a></li>
+            <li><a href="../pages/appointments-dashboard.html">לוח הזמנות</a></li>
+            <li><a href="../pages/booking-form.html">הזמנת תור</a></li>
+            <li><a href="../pages/services-management.html" class="active">ניהול שירותים</a></li>
+            <li><a href="../pages/business-dashboard.html">לוח עסק</a></li>
+            <li><a href="../pages/business-registration.html">הרשמה לעסק</a></li>
+            <li><a href="../index.html">בית</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1>🛠️ ניהול שירותים</h1>
+            <p>הוסף, ערוך ומחק שירותים עבור העסק שלך</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="successMessage" class="success-message" style="display:none;"></div>
+
+            <!-- Business Selection -->
+            <section class="section">
+                <h2>בחר את העסק שלך</h2>
+                <div class="form-group">
+                    <label for="businessSelect">בחר עסק *</label>
+                    <select id="businessSelect" onchange="loadBusinessServices()">
+                        <option value="">-- בחר עסק --</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Add New Service -->
+            <section class="section" id="addServiceSection" style="display:none;">
+                <h2>➕ הוסף שירות חדש</h2>
+                <form id="serviceForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="serviceName">שם השירות *</label>
+                            <input type="text" id="serviceName" placeholder="מ.כ. עיסוי רפואי" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="duration">משך הזמן (דקות) *</label>
+                            <input type="number" id="duration" min="15" step="15" placeholder="60" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="price">מחיר (שקלים) *</label>
+                            <input type="number" id="price" min="0" step="10" placeholder="350" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceDescription">תיאור השירות</label>
+                        <textarea id="serviceDescription" placeholder="תאר את השירות בפירוט"></textarea>
+                    </div>
+                    <button type="submit">הוסף שירות</button>
+                </form>
+            </section>
+
+            <!-- Services List -->
+            <section class="section" id="servicesSection" style="display:none;">
+                <h2>📋 שירותים קיימים</h2>
+                <div id="servicesList"></div>
+            </section>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <h3 style="color:var(--accent-teal); margin-bottom:0.75rem;">📚 קשרים בטבלה</h3>
+                <p><strong>קשר 1:N: BUSINESSES → SERVICES</strong></p>
+                <p style="margin-top:0.5rem;">עסק אחד מציע שירותים מרובים. כל שירות מקושר לעסק אחד דרך <code>businessNumber</code> (FK).</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 BookIt — מערכת הזמנות לעסקים &nbsp;|&nbsp; פרויקט קורס ניהול מסדי נתונים</p>
+    </footer>
+
+    <script src="../js/database.js"></script>
+    <script>
+        // טעינת עסקים
+        function loadBusinesses() {
+            const select = document.getElementById('businessSelect');
+            select.innerHTML = '<option value="">-- בחר עסק --</option>';
+
+            db.businesses.forEach(business => {
+                const option = document.createElement('option');
+                option.value = business.businessNumber;
+                option.textContent = business.businessName;
+                select.appendChild(option);
+            });
+        }
+
+        // טעינת שירותים
+        function loadBusinessServices() {
+            const businessNumber = document.getElementById('businessSelect').value;
+
+            if (!businessNumber) {
+                document.getElementById('addServiceSection').style.display = 'none';
+                document.getElementById('servicesSection').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('addServiceSection').style.display = 'block';
+            document.getElementById('servicesSection').style.display = 'block';
+
+            const services = db.getServicesByBusiness(businessNumber);
+            const container = document.getElementById('servicesList');
+            
+            if (services.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">אין שירותים עדיין. הוסף אחד חדש!</p>';
+                return;
+            }
+
+            container.innerHTML = services.map(service => `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h3>${service.serviceName}</h3>
+                            <p><strong>תיאור:</strong> ${service.description || 'ללא תיאור'}</p>
+                            <p><strong>משך הזמן:</strong> ${service.duration} דקות</p>
+                            <p style="font-size: 1.3rem; color: #667eea; margin-top: 1rem;">
+                                <strong>₪${service.price}</strong>
+                            </p>
+                        </div>
+                        <div>
+                            <button class="btn" onclick="editService(${service.serviceID})">ערוך</button>
+                            <button class="btn danger" onclick="deleteService(${service.serviceID})" style="margin-right: 0.5rem;">מחק</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // הוסף שירות
+        document.getElementById('serviceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const businessNumber = document.getElementById('businessSelect').value;
+            const serviceName = document.getElementById('serviceName').value;
+            const duration = parseInt(document.getElementById('duration').value);
+            const price = parseFloat(document.getElementById('price').value);
+            const description = document.getElementById('serviceDescription').value;
+
+            if (serviceName && duration && price) {
+                db.addService(businessNumber, serviceName, description, duration, price);
+                
+                // הצג הודעה
+                const msg = document.getElementById('successMessage');
+                msg.textContent = '✅ שירות הוסף בהצלחה!';
+                msg.style.display = 'block';
+                setTimeout(() => msg.style.display = 'none', 3000);
+
+                // נקה טופס
+                document.getElementById('serviceForm').reset();
+                
+                // רענן רשימה
+                loadBusinessServices();
+            }
+        });
+
+        // מחק שירות
+        function deleteService(serviceID) {
+            if (confirm('האם אתה בטוח שברצונך למחוק את השירות הזה?')) {
+                db.deleteService(serviceID);
+                
+                const msg = document.getElementById('successMessage');
+                msg.textContent = '✅ השירות נמחק בהצלחה!';
+                msg.style.display = 'block';
+                setTimeout(() => msg.style.display = 'none', 3000);
+                
+                loadBusinessServices();
+            }
+        }
+
+        // ערוך שירות
+        function editService(serviceID) {
+            alert('התכונה להערכה תתווסף בגרסה הבאה');
+        }
+
+        // אתחול
+        loadBusinesses();
+    </script>
+</body>
+</html>
